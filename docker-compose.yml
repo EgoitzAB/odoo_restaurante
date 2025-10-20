@@ -1,0 +1,53 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=postgres
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=odoo
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+  odoo:
+    image: odoo:18
+    depends_on:
+      - db
+      - escpos
+    ports:
+      - "8069:8069"
+    environment:
+      - HOST=db
+      - USER=odoo
+      - PASSWORD=odoo
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ./addons:/mnt/extra-addons
+
+  escpos:
+    build:
+      context: ./escpos-service
+      dockerfile: Dockerfile
+    environment:
+      # impresora de red (ajusta IP/puerto)
+      - PRINTER_HOST=192.168.1.50
+      - PRINTER_PORT=9100
+      # CORS: pon la(s) URL(s) reales desde donde abres Odoo
+      - CORS_ALLOW_ORIGIN=http://localhost:8069,http://odoo:8069
+      # token opcional: si lo pones, envia "Authorization: Bearer <token>"
+      - SERVICE_TOKEN=
+    ports:
+      - "5000:5000"
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:5000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    # Para USB (en vez de red), comenta PRINTER_* y descomenta:
+    # privileged: true
+    # devices:
+    #   - "/dev/bus/usb:/dev/bus/usb"
+
+volumes:
+  db-data:
+  odoo-data:
+

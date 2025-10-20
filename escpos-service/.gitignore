@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.pyd
+*.pyo
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Entornos
+venv/
+.venv/
+.env
+.env.*  # por si usas varios
+
+# Herramientas
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.dmypy.json
+.pyre/
+
+# IDE/OS
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db
+
+# Docker / logs
+*.log
+docker-compose.override.yml  # si guardas overrides locales
+
+# Otros
+*.swp
+*.swo
